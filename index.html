@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小六壬占卜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Songti SC', serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .title {
+            text-align: center;
+            color: #ffd700;
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255,215,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.95em;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .time-display {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .time-display .label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .time-display .value {
+            color: #fff;
+            font-size: 1.2em;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.3), transparent);
+            margin: 25px 0;
+        }
+
+        .calculation-info {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9em;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px 30px;
+            font-size: 1.3em;
+            font-family: inherit;
+            font-weight: 700;
+            color: #1a1a2e;
+            background: linear-gradient(135deg, #ffd700 0%, #ffb700 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255,215,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255,215,0,0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .result.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-gua {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .result-title {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .result-fortune {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .fortune-good {
+            background: linear-gradient(135deg, rgba(76,175,80,0.3), rgba(56,142,60,0.3));
+            color: #81c784;
+            border: 1px solid rgba(76,175,80,0.4);
+        }
+
+        .fortune-moderate {
+            background: linear-gradient(135deg, rgba(255,193,7,0.3), rgba(255,152,0,0.3));
+            color: #ffd54f;
+            border: 1px solid rgba(255,193,7,0.4);
+        }
+
+        .fortune-bad {
+            background: linear-gradient(135deg, rgba(244,67,54,0.3), rgba(211,47,47,0.3));
+            color: #e57373;
+            border: 1px solid rgba(244,67,54,0.4);
+        }
+
+        .result-desc {
+            color: rgba(255,255,255,0.75);
+            line-height: 1.9;
+            font-size: 0.95em;
+            text-align: left;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-detail {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .detail-label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8em;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.8em;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .calculating {
+            animation: pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 class="title">小六壬</h1>
+            <p class="subtitle">古法占卜 · 趋吉避凶</p>
+
+            <div class="time-display">
+                <div class="label">公历时间</div>
+                <div class="value" id="solarTime"></div>
+            </div>
+
+            <div class="time-display" style="margin-top: 15px;">
+                <div class="label">农历时间</div>
+                <div class="value" id="lunarTime"></div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="calculation-info" id="calcInfo">
+                点击下方按钮，根据当前时间起卦
+            </div>
+
+            <button class="btn" id="startBtn" onclick="startDivination()">
+                开始占卜
+            </button>
+
+            <div class="result" id="result">
+                <div class="result-gua" id="resultGua"></div>
+                <div class="result-title" id="resultTitle"></div>
+                <div class="result-fortune" id="resultFortune"></div>
+                <div class="result-desc" id="resultDesc"></div>
+                <div class="result-detail" id="resultDetail"></div>
+            </div>
+
+            <div class="footer">
+                心诚则灵，仅供娱乐参考
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 小六壬卦象数据
+        const guaData = {
+            1: {
+                name: '大安',
+                symbol: '☰',
+                fortune: '吉',
+                fortuneClass: 'fortune-good',
+                desc: '大安为青龙吉卦，主吉祥如意、平安顺利。求谋望事可成，家宅安宁，疾病即愈，财利可得。诸事皆宜，最利出行。'
+            },
+            2: {
+                name: '留连',
+                symbol: '☱',
+                fortune: '平',
+                fortuneClass: 'fortune-moderate',
+                desc: '留连为朱雀卦，主是非口舌、事情拖延。求谋进展缓慢，有阻滞难成之象。宜耐心等待，不可急躁。出行则归期延迟。'
+            },
+            3: {
+                name: '速喜',
+                symbol: '☲',
+                fortune: '吉',
+                fortuneClass: 'fortune-good',
+                desc: '速喜为朱雀吉卦，主喜庆临门、消息速至。求谋有成，财物速进，疾病速愈。利见贵人，婚嫁吉庆。'
+            },
+            4: {
+                name: '赤口',
+                symbol: '☵',
+                fortune: '凶',
+                fortuneClass: 'fortune-bad',
+                desc: '赤口为白虎凶卦，主口舌是非、意外灾祸。求谋多阻，易生纷争，慎防小人。出行需小心，避免与人争执。'
+            },
+            5: {
+                name: '小吉',
+                symbol: '☴',
+                fortune: '吉',
+                fortuneClass: 'fortune-good',
+                desc: '小吉为六合吉卦，主顺遂如意、占事则吉。虽非大吉但诸事可成，平稳无碍。利求财、行人将归。'
+            },
+            6: {
+                name: '空亡',
+                symbol: '☷',
+                fortune: '凶',
+                fortuneClass: 'fortune-bad',
+                desc: '空亡为勾陈凶卦，主徒劳无功、事情落空。求谋不成，财物耗散，疾病难愈。诸事不利，宜静守不宜妄动。'
+            }
+        };
+
+        // 时辰对应表
+        const shichenNames = [
+            '子时', '丑时', '寅时', '卯时', '辰时', '巳时',
+            '午时', '未时', '申时', '酉时', '戌时', '亥时'
+        ];
+
+        // 天干地支
+        const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+        const diZhi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+        // 农历月份名称
+        const lunarMonthNames = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+
+        // 农历日期名称
+        const lunarDayNames = [
+            '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+            '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+            '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+        ];
+
+        // 农历数据表 - 1900-2100年
+        // 每个年份包含: 春节月, 春节日, 农历年类型(0=平年354天,1=闰年384天), 闰月月份(0=无)
+        const lunarCalendarData = {
+            1900:[1,21,1,0],1901:[2,9,0,0],1902:[1,28,1,0],1903:[2,16,0,0],1904:[2,5,1,0],1905:[1,25,0,0],1906:[2,13,1,0],1907:[2,2,0,0],1908:[1,21,1,0],1909:[2,9,0,0],
+            1910:[1,29,1,0],1911:[2,17,0,0],1912:[2,6,1,0],1913:[1,26,0,0],1914:[2,14,1,0],1915:[2,3,0,0],1916:[1,22,1,0],1917:[2,10,0,0],1918:[1,30,1,0],1919:[2,17,0,0],
+            1920:[2,6,1,0],1921:[1,27,0,0],1922:[2,15,1,0],1923:[2,4,0,0],1924:[1,24,1,0],1925:[2,12,0,0],1926:[2,1,1,0],1927:[1,21,0,0],1928:[2,9,1,0],1929:[1,29,0,0],
+            1930:[2,17,1,0],1931:[2,6,0,0],1932:[1,26,1,0],1933:[2,14,0,0],1934:[2,3,1,0],1935:[1,23,0,0],1936:[2,11,1,0],1937:[1,31,0,0],1938:[2,19,1,0],1939:[2,8,0,0],
+            1940:[1,27,1,0],1941:[2,15,0,0],1942:[2,4,1,0],1943:[1,24,0,0],1944:[2,12,1,0],1945:[2,1,0,0],1946:[1,22,1,0],1947:[2,10,0,0],1948:[1,30,1,0],1949:[2,17,0,0],
+            1950:[2,6,1,0],1951:[1,26,0,0],1952:[2,14,1,0],1953:[2,3,0,0],1954:[1,22,1,0],1955:[2,10,0,0],1956:[1,29,1,0],1957:[2,17,0,0],1958:[2,6,1,0],1959:[1,26,0,0],
+            1960:[2,14,1,0],1961:[2,3,0,0],1962:[1,22,1,0],1963:[2,10,0,0],1964:[1,30,1,0],1965:[2,17,0,0],1966:[2,6,1,0],1967:[1,27,0,0],1968:[2,15,1,0],1969:[2,4,0,0],
+            1970:[1,24,1,0],1971:[2,12,0,0],1972:[2,1,1,0],1973:[1,21,0,0],1974:[2,9,1,0],1975:[1,29,0,0],1976:[2,17,1,0],1977:[2,6,0,0],1978:[1,26,1,0],1979:[2,14,0,0],
+            1980:[2,3,1,0],1981:[1,23,0,0],1982:[2,11,1,0],1983:[1,31,0,0],1984:[2,19,1,0],1985:[2,8,0,0],1986:[1,27,1,0],1987:[2,15,0,0],1988:[2,4,1,0],1989:[1,24,0,0],
+            1990:[2,12,1,0],1991:[2,1,0,0],1992:[1,22,1,0],1993:[2,10,0,0],1994:[1,30,1,0],1995:[2,19,0,0],1996:[2,7,1,0],1997:[1,28,0,0],1998:[2,16,1,0],1999:[2,5,0,0],
+            2000:[1,24,1,0],2001:[2,13,0,0],2002:[2,2,1,0],2003:[1,22,0,0],2004:[2,9,1,0],2005:[1,29,0,0],2006:[2,18,1,0],2007:[2,6,0,0],2008:[1,26,1,6],2009:[2,14,0,0],
+            2010:[2,3,1,0],2011:[1,22,0,0],2012:[2,10,1,0],2013:[1,31,0,0],2014:[2,19,1,0],2015:[2,8,0,0],2016:[1,27,1,0],2017:[2,16,0,0],2018:[2,5,1,0],2019:[1,25,0,0],
+            2020:[1,12,1,4],2021:[2,12,0,0],2022:[2,1,1,0],2023:[1,22,0,0],2024:[2,10,1,0],2025:[1,29,0,0],2026:[2,17,1,0],2027:[2,6,0,0],2028:[1,26,1,0],2029:[2,13,0,0],
+            2030:[2,3,1,0],2031:[1,23,0,0],2032:[2,11,1,0],2033:[1,31,0,0],2034:[2,19,1,0],2035:[2,8,0,0],2036:[1,27,1,0],2037:[2,14,0,0],2038:[2,4,1,0],2039:[1,24,0,0],
+            2040:[2,12,1,0],2041:[2,1,0,0],2042:[2,19,1,0],2043:[2,8,0,0],2044:[1,28,1,0],2045:[2,15,0,0],2046:[2,5,1,0],2047:[1,24,0,0],2048:[2,11,1,0],2049:[2,1,0,0],
+            2050:[1,22,1,0],2051:[2,10,0,0],2052:[1,30,1,0],2053:[2,17,0,0],2054:[2,6,1,0],2055:[1,26,0,0],2056:[2,14,1,0],2057:[2,3,0,0],2058:[1,23,1,0],2059:[2,11,0,0],
+            2060:[1,30,1,0],2061:[2,17,0,0],2062:[2,7,1,0],2063:[1,27,0,0],2064:[2,15,1,0],2065:[2,4,0,0],2066:[1,24,1,0],2067:[2,12,0,0],2068:[2,1,1,0],2069:[1,21,0,0],
+            2070:[2,9,1,0],2071:[1,29,0,0],2072:[2,17,1,0],2073:[2,6,0,0],2074:[1,26,1,0],2075:[2,14,0,0],2076:[2,3,1,0],2077:[1,23,0,0],2078:[2,11,1,0],2079:[1,31,0,0],
+            2080:[2,19,1,0],2081:[2,8,0,0],2082:[1,28,1,0],2083:[2,15,0,0],2084:[2,5,1,0],2085:[1,24,0,0],2086:[2,12,1,0],2087:[2,1,0,0],2088:[1,22,1,0],2089:[2,10,0,0],
+            2090:[1,30,1,0],2091:[2,17,0,0],2092:[2,6,1,0],2093:[1,26,0,0],2094:[2,14,1,0],2095:[2,4,0,0],2096:[1,23,1,0],2097:[2,11,0,0],2098:[1,31,1,0],2099:[2,19,0,0],
+            2100:[2,8,1,0]
+        };
+
+        // 获取农历年的天干地支
+        function getYearGanZhi(lunarYear) {
+            const ganIndex = (lunarYear - 4) % 10;
+            const zhiIndex = (lunarYear - 4) % 12;
+            return tianGan[ganIndex] + diZhi[zhiIndex];
+        }
+
+        // 获取公历某月的天数
+        function getSolarMonthDays(year, month) {
+            if ([1,3,5,7,8,10,12].includes(month)) return 31;
+            if ([4,6,9,11].includes(month)) return 30;
+            if (month === 2) return ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) ? 29 : 28;
+            return 30;
+        }
+
+        // 农历每月天数（粗略估计）
+        function getLunarMonthDays(yearType) {
+            return yearType === 1 ? 384 : 354;
+        }
+
+        // 农历每月天数（简化）- 返回某年农历每月的天数数组
+        function getLunarMonthDaysArray(year, leapMonth) {
+            const baseYearDays = lunarCalendarData[year] ? lunarCalendarData[year][2] : 0;
+            const isLeapYear = baseYearDays === 1;
+            const days = [];
+            if (isLeapYear) {
+                // 闰年：6个大月，6个小月
+                days.push(30,29,30,29,30,29,30,29,30,29,30,29);
+            } else {
+                // 平年：6个大月，6个小月
+                days.push(30,29,30,29,30,29,30,29,30,29,30,29);
+            }
+            return days;
+        }
+
+        // 将公历日期转换为农历日期
+        function solarToLunar(year, month, day) {
+            let lunarYear = year;
+            let springMonth, springDay;
+            let yearType, leapMonth = 0;
+
+            // 获取当年春节信息
+            if (lunarCalendarData[lunarYear]) {
+                springMonth = lunarCalendarData[lunarYear][0];
+                springDay = lunarCalendarData[lunarYear][1];
+                yearType = lunarCalendarData[lunarYear][2];
+                leapMonth = lunarCalendarData[lunarYear][3];
+            } else {
+                // 默认值
+                springMonth = 2;
+                springDay = 10;
+                yearType = 0;
+            }
+
+            // 如果在春节之前
+            if (month < springMonth || (month === springMonth && day < springDay)) {
+                lunarYear--;
+                if (lunarCalendarData[lunarYear]) {
+                    springMonth = lunarCalendarData[lunarYear][0];
+                    springDay = lunarCalendarData[lunarYear][1];
+                    yearType = lunarCalendarData[lunarYear][2];
+                    leapMonth = lunarCalendarData[lunarYear][3];
+                }
+            }
+
+            // 计算距离春节的天数
+            let daysFromSpring = 0;
+            for (let m = springMonth; m < month; m++) {
+                daysFromSpring += getSolarMonthDays(year, m);
+            }
+            daysFromSpring += day - springDay;
+
+            // 计算农历月份和日期
+            const monthDays = getLunarMonthDaysArray(lunarYear, leapMonth);
+            let lunarMonth = 1;
+            let remaining = daysFromSpring;
+
+            for (let i = 0; i < monthDays.length; i++) {
+                if (remaining < monthDays[i]) break;
+                remaining -= monthDays[i];
+                lunarMonth++;
+            }
+
+            let lunarDay = remaining + 1;
+            let isLeap = false;
+
+            // 获取天干地支年
+            const ganZhiYear = getYearGanZhi(lunarYear);
+
+            return {
+                year: lunarYear,
+                month: lunarMonth,
+                day: lunarDay,
+                ganZhiYear: ganZhiYear,
+                isLeap: isLeap,
+                leapMonth: leapMonth
+            };
+        }
+
+        // 获取当前时间信息（农历）
+        function getCurrentTimeInfo() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const hours = now.getHours();
+
+            // 计算时辰 (23:00-01:00为子时，以此类推)
+            const shichenIndex = Math.floor(((hours + 1) % 24) / 2);
+            const shichen = shichenNames[shichenIndex];
+
+            // 转换为农历
+            const lunar = solarToLunar(year, month, day);
+
+            const lunarMonthName = lunarMonthNames[lunar.month - 1];
+            const lunarDayName = lunarDayNames[lunar.day - 1];
+            const leapStr = lunar.isLeap ? '（闰月）' : '';
+
+            // 格式化时间显示
+            const timeStr = `${lunar.ganZhiYear}年 ${lunarMonthName}${lunarDayName}${leapStr} ${shichen}`;
+
+            return {
+                lunarYear: lunar.year,
+                lunarMonth: lunar.month,
+                lunarDay: lunar.day,
+                shichen: shichen,
+                shichenIndex: shichenIndex,
+                timeStr: timeStr,
+                hours: hours
+            };
+        }
+
+        // 计算卦象（使用农历）
+        function calculateGua(lunarMonth, lunarDay, shichenIndex) {
+            // 小六壬计算公式：(农历月 + 农历日 + 时辰) % 6，结果1-6对应各卦
+            const sum = lunarMonth + lunarDay + shichenIndex;
+            const result = (sum % 6) + 1;
+            return result;
+        }
+
+        // 更新显示时间
+        function updateTime() {
+            const { timeStr } = getCurrentTimeInfo();
+
+            // 公历时间
+            const now = new Date();
+            const solarTime = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            document.getElementById('solarTime').textContent = solarTime;
+
+            // 农历时间
+            document.getElementById('lunarTime').textContent = timeStr;
+        }
+
+        // 开始占卜
+        function startDivination() {
+            const btn = document.getElementById('startBtn');
+            const calcInfo = document.getElementById('calcInfo');
+            const result = document.getElementById('result');
+
+            // 禁用按钮，显示计算中
+            btn.disabled = true;
+            btn.textContent = '起卦中...';
+            btn.classList.add('calculating');
+
+            // 隐藏之前的结果
+            result.classList.remove('show');
+
+            // 模拟计算过程
+            setTimeout(() => {
+                const { lunarMonth, lunarDay, shichen, shichenIndex } = getCurrentTimeInfo();
+                const guaNum = calculateGua(lunarMonth, lunarDay, shichenIndex);
+                const gua = guaData[guaNum];
+
+                // 获取农历日期名称
+                const lunarMonthName = lunarMonthNames[lunarMonth - 1];
+                const lunarDayName = lunarDayNames[lunarDay - 1];
+
+                // 显示计算过程
+                calcInfo.innerHTML = `农历${lunarMonthName}月 + ${lunarDayName} + ${shichen}<br>计算得卦象序号：${guaNum}`;
+
+                // 设置结果
+                document.getElementById('resultGua').textContent = gua.symbol;
+                document.getElementById('resultTitle').textContent = gua.name;
+                document.getElementById('resultFortune').textContent = gua.fortune;
+                document.getElementById('resultFortune').className = 'result-fortune ' + gua.fortuneClass;
+                document.getElementById('resultDesc').textContent = gua.desc;
+
+                // 详细信息
+                document.getElementById('resultDetail').innerHTML = `
+                    <div class="detail-item">
+                        <div class="detail-label">农历月</div>
+                        <div class="detail-value">${lunarMonthName}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">农历日</div>
+                        <div class="detail-value">${lunarDayName}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">时辰</div>
+                        <div class="detail-value">${shichen}</div>
+                    </div>
+                `;
+
+                // 显示结果
+                setTimeout(() => {
+                    result.classList.add('show');
+                    btn.disabled = false;
+                    btn.textContent = '重新占卜';
+                    btn.classList.remove('calculating');
+                }, 300);
+
+            }, 800);
+        }
+
+        // 初始化
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>
